@@ -25,10 +25,9 @@
 <body data-page="{% block page_num %}{% endblock %}">
 
   <!-- Accessible Skip Links for Keyboard & Screen Reader Users -->
-  <nav aria-label="Skip links">
+  <nav class="skip-links-nav" aria-label="Skip links">
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <a href="#reader-controls" class="skip-link">Skip to audio controls</a>
-    <a href="#reader-pages" class="skip-link">Skip to document reading text</a>
+    {% block extra_skip_links %}{% endblock %}
   </nav>
 
   <!-- Live screen reader assertive announcement region -->
@@ -39,7 +38,7 @@
 
         <!-- Brand -->
          <a href="{% url 'home' %}" class="navbar-brand d-flex align-items-center justify-content-start gap-2 me-1 me-sm-3 flex-shrink-0">
-            <object type="image/svg+xml" data="{% static 'image/echoread-logo-animated.svg' %}"  class="brand" aria-label="EchoRead Logo"></object>
+            <object type="image/svg+xml" data="{% static 'image/echoread-logo-animated.svg' %}" class="brand" aria-hidden="true" tabindex="-1"></object>
             <span class="text-black nav-title">Echo<span class="text-primary">Read</span></span>
          </a>
 
@@ -114,7 +113,7 @@
   <footer class="container footer">
     <div class="d-flex align-items-center justify-content-between footer-content">
       <div class="d-flex justify-content-start align-items-start gap-2 footer-logo">
-        <object type="image/svg+xml" data="{% static 'image/echoread-logo-animated.svg' %}"  class="brand"></object>
+        <object type="image/svg+xml" data="{% static 'image/echoread-logo-animated.svg' %}" class="brand" aria-hidden="true" tabindex="-1"></object>
         <div class="footer-brand">
           <strong>EchoRead</strong>
           <p>Your documents, made easier to read.</p>
@@ -271,6 +270,59 @@
       document.getElementById("resetFontBtn")?.addEventListener("click", () => {
           window.applyTextSize("normal");
           window.announceToSR("Text size reset to default");
+      });
+
+      // Skip Links & In-Page Anchor Navigation (fixes Narrator Scan Mode & focus traps)
+      const skipLinks = [...document.querySelectorAll(".skip-link")];
+      skipLinks.forEach((link) => {
+          const href = link.getAttribute("href");
+          if (!href || !href.startsWith("#")) return;
+          const target = document.getElementById(href.slice(1));
+          if (!target) {
+              link.remove();
+              return;
+          }
+          if (!target.hasAttribute("tabindex")) {
+              target.setAttribute("tabindex", "-1");
+          }
+      });
+
+      function focusSkipTarget(link, event) {
+          const href = link.getAttribute("href");
+          if (!href || !href.startsWith("#")) return;
+          const target = document.getElementById(href.slice(1));
+          if (!target) return;
+
+          if (event) event.preventDefault();
+
+          if (!target.hasAttribute("tabindex")) {
+              target.setAttribute("tabindex", "-1");
+          }
+
+          target.scrollIntoView({ behavior: "instant", block: "start" });
+
+          const wasSameTarget = document.activeElement === target;
+          if (wasSameTarget) {
+              link.focus({ preventScroll: true });
+              setTimeout(() => target.focus({ preventScroll: true }), 10);
+          } else {
+              target.focus({ preventScroll: true });
+          }
+      }
+
+      document.querySelectorAll('.skip-link, .help-cards a[href^="#"]').forEach((link) => {
+          link.addEventListener("click", (event) => {
+              focusSkipTarget(link, event);
+          });
+
+          if (link.classList.contains("skip-link")) {
+              link.addEventListener("keydown", (event) => {
+                  if (event.key === " " || event.code === "Space") {
+                      event.preventDefault();
+                      focusSkipTarget(link, null);
+                  }
+              });
+          }
       });
   });
 

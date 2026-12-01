@@ -434,25 +434,54 @@ border-top: 1px solid var(--border);
    ========================================================================== */
 
 /* Skip links for keyboard & screen reader users */
+html {
+    scroll-padding-top: 90px;
+}
+
+#main-content,
+#reader-controls,
+#reader-pages,
+[tabindex="-1"] {
+    scroll-margin-top: 90px;
+}
+
+.skip-links-nav {
+    position: relative;
+    z-index: 99999;
+}
+
 .skip-link {
-    position: absolute;
-    top: -999px;
+    position: fixed;
+    top: 14px;
     left: 14px;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
     background: #0d6efd;
     color: #ffffff !important;
-    padding: 12px 20px;
     font-size: 1.05rem;
     font-weight: 700;
     border-radius: 8px;
     z-index: 99999;
     text-decoration: none;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-    transition: top 0.15s ease-in-out;
 }
 
 .skip-link:focus,
 .skip-link:focus-visible {
-    top: 14px;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    padding: 12px 20px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
     outline: 4px solid #ffbf47 !important;
     outline-offset: 3px !important;
 }

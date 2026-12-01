@@ -8,8 +8,15 @@
 {% endblock %}
 {% block title %} Edit {{ document.title }} - EchoRead {% endblock %}
 
+{% block extra_skip_links %}
+  {% if pages %}
+    <a href="#reader-controls" class="skip-link">Skip to audio controls</a>
+    <a href="#reader-pages" class="skip-link">Skip to document reading text</a>
+  {% endif %}
+{% endblock %}
+
 {% block content %}
-<main class="container py-4" id="main-content" tabindex="-1">
+<main class="container py-4" id="main-content" tabindex="-1" aria-label="Main content">
         <div class="mb-3">
             <a href="{% url 'reader:document_list' %}" class="btn-back">
                 <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
@@ -66,7 +73,7 @@
             </section>
 
 
-            <div id="reader-pages">
+            <div id="reader-pages" tabindex="-1" role="region" aria-label="Document text pages">
                 {% for page in pages %}
                 <section class="reader-page mb-4" data-page-number="{{ page.page_number }}" {% if not forloop.first %}hidden{% endif %}>
                     <h2 class="h5"><span data-i18n="edit.page-title">Page</span> {{ page.page_number }}</h2>
@@ -132,7 +139,7 @@
             {% if pages %}
             
 
-            <div class="reader-controls mb-3" aria-label="Reading controls">
+            <div class="reader-controls mb-3" id="reader-controls" tabindex="-1" role="region" aria-label="Reading controls">
                 <div class="mb-3 mt-4">
                     <button type="button" id="play-reading" class="btn btn-primary play-btn" ><span data-i18n="edit.play">Play</span> <i class="fa-solid fa-play"></i></button>
                     <!-- <button type="button" id="pause-reading" class="btn btn-outline-primary">Pause</button> -->
@@ -185,8 +192,6 @@
 
                     
                 </div>
-                <p id="reading-status" role="status" aria-live="polite"></p>
-
                 
             </div>
 

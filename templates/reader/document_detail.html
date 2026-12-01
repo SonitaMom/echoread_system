@@ -7,10 +7,18 @@
 <link rel="stylesheet" href="{% static 'css/reader/document_detail.css' %}" />
 {% endblock %}
 
-{% block title %}{{ document.title }} - EchoRead{% endblock %} 
+{% block title %}{{ document.title }} - EchoRead{% endblock %}
+
+{% block extra_skip_links %}
+  {% if pages %}
+    <a href="#reader-controls" class="skip-link">Skip to audio controls</a>
+    <a href="#reader-pages" class="skip-link">Skip to document reading text</a>
+  {% endif %}
+{% endblock %}
+
 {% block content %}
 
-<main class="container py-4" id="main-content" tabindex="-1">
+<main class="container py-4" id="main-content" tabindex="-1" aria-label="Main content">
   <div class="mb-3">
     <a href="{% url 'reader:document_list' %}" class="btn-back">
       <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
@@ -27,7 +35,7 @@
   <div class="row my-2 g-3">
     <!-- Ready to read -->
     <div class="col-12 col-lg-6">
-      <div class="border p-3 p-md-5 ready-to-read" id="reader-controls" role="region" aria-label="Reading controls and playback">
+      <div class="border p-3 p-md-5 ready-to-read" id="reader-controls" tabindex="-1" role="region" aria-label="Reading controls and playback">
         <h2 id="reading-status" role="status" aria-live="polite" class="ready-to-read-title" data-i18n="detail.ready">
           Ready to read.
         </h2>
@@ -232,7 +240,7 @@
         <hr>
 
 
-        <div id="reader-pages" role="region" aria-label="Document text pages">
+        <div id="reader-pages" tabindex="-1" role="region" aria-label="Document text pages">
           {% for page in pages %}
           <section
             class="reader-page"
